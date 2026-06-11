@@ -70,6 +70,9 @@ autoInstallPeers: false
 
 onlyBuiltDependencies:
   - '@swc/core'
+  - '@itsliaaa/baileys'
+  - '@whiskeysockets/baileys'
+  - protobufjs
   - esbuild
   - msw
   - unrs-resolver

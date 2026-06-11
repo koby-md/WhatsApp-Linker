@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: WhatsApp Pairing API - SM KOBY
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: pair
+    description: WhatsApp pairing operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /pair/generate:
+    post:
+      operationId: generatePairingCode
+      tags: [pair]
+      summary: Generate a WhatsApp pairing code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PairRequest"
+      responses:
+        "200":
+          description: Pairing code generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PairResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /pair/creds/{sessionId}:
+    get:
+      operationId: downloadCreds
+      tags: [pair]
+      summary: Download creds.json for a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: creds.json file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CredsResponse"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /pair/status/{sessionId}:
+    get:
+      operationId: getPairStatus
+      tags: [pair]
+      summary: Get current pairing session status
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Current status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PairStatusResponse"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +112,53 @@ components:
           type: string
       required:
         - status
-
+    PairRequest:
+      type: object
+      required:
+        - phone
+      properties:
+        phone:
+          type: string
+          description: Phone number with country code (e.g. 212697516526)
+    PairResponse:
+      type: object
+      required:
+        - sessionId
+        - code
+      properties:
+        sessionId:
+          type: string
+        code:
+          type: string
+          description: 8-character pairing code to enter in WhatsApp
+    PairStatusResponse:
+      type: object
+      required:
+        - sessionId
+        - status
+      properties:
+        sessionId:
+          type: string
+        status:
+          type: string
+          description: "pending | connected | failed"
+        code:
+          type: ["string", "null"]
+    CredsResponse:
+      type: object
+      required:
+        - sessionId
+        - creds
+      properties:
+        sessionId:
+          type: string
+        creds:
+          type: object
+          description: WhatsApp session credentials
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
